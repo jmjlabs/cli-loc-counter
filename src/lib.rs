@@ -3,6 +3,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
+#[cfg(feature = "wasm")]
+pub mod wasm;
+
 #[derive(Debug, Clone, Copy)]
 pub struct LangSpec {
     pub name: &'static str,
