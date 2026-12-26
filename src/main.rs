@@ -6,7 +6,11 @@ use clap::Parser;
 use cli_loc_counter::{FileStats, format_report, scan_path};
 
 #[derive(Parser, Debug)]
-#[command(name = "cli-loc-counter", version, about = "Fast multi-language lines-of-code analyzer")]
+#[command(
+    name = "cli-loc-counter",
+    version,
+    about = "Fast multi-language lines-of-code analyzer"
+)]
 struct Cli {
     /// Directories or files to analyze (defaults to current directory)
     #[arg(default_value = ".")]

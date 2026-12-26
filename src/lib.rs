@@ -34,26 +34,94 @@ impl FileStats {
 pub fn detect_language(path: &Path) -> Option<LangSpec> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();
     match ext.as_str() {
-        "rs" => Some(LangSpec { name: "Rust", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "java" => Some(LangSpec { name: "Java", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "go" => Some(LangSpec { name: "Go", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "ts" | "tsx" => Some(LangSpec { name: "TypeScript", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "js" | "jsx" => Some(LangSpec { name: "JavaScript", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "c" | "h" => Some(LangSpec { name: "C", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "cpp" | "cc" | "hpp" => Some(LangSpec { name: "C++", line_comment: Some("//"), block_start: Some("/*"), block_end: Some("*/") }),
-        "py" => Some(LangSpec { name: "Python", line_comment: Some("#"), block_start: None, block_end: None }),
-        "sh" | "bash" => Some(LangSpec { name: "Shell", line_comment: Some("#"), block_start: None, block_end: None }),
-        "toml" => Some(LangSpec { name: "TOML", line_comment: Some("#"), block_start: None, block_end: None }),
-        "yml" | "yaml" => Some(LangSpec { name: "YAML", line_comment: Some("#"), block_start: None, block_end: None }),
-        "md" => Some(LangSpec { name: "Markdown", line_comment: None, block_start: None, block_end: None }),
-        "html" | "xml" => Some(LangSpec { name: "HTML/XML", line_comment: None, block_start: Some("<!--"), block_end: Some("-->") }),
+        "rs" => Some(LangSpec {
+            name: "Rust",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "java" => Some(LangSpec {
+            name: "Java",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "go" => Some(LangSpec {
+            name: "Go",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "ts" | "tsx" => Some(LangSpec {
+            name: "TypeScript",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "js" | "jsx" => Some(LangSpec {
+            name: "JavaScript",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "c" | "h" => Some(LangSpec {
+            name: "C",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "cpp" | "cc" | "hpp" => Some(LangSpec {
+            name: "C++",
+            line_comment: Some("//"),
+            block_start: Some("/*"),
+            block_end: Some("*/"),
+        }),
+        "py" => Some(LangSpec {
+            name: "Python",
+            line_comment: Some("#"),
+            block_start: None,
+            block_end: None,
+        }),
+        "sh" | "bash" => Some(LangSpec {
+            name: "Shell",
+            line_comment: Some("#"),
+            block_start: None,
+            block_end: None,
+        }),
+        "toml" => Some(LangSpec {
+            name: "TOML",
+            line_comment: Some("#"),
+            block_start: None,
+            block_end: None,
+        }),
+        "yml" | "yaml" => Some(LangSpec {
+            name: "YAML",
+            line_comment: Some("#"),
+            block_start: None,
+            block_end: None,
+        }),
+        "md" => Some(LangSpec {
+            name: "Markdown",
+            line_comment: None,
+            block_start: None,
+            block_end: None,
+        }),
+        "html" | "xml" => Some(LangSpec {
+            name: "HTML/XML",
+            line_comment: None,
+            block_start: Some("<!--"),
+            block_end: Some("-->"),
+        }),
         _ => None,
     }
 }
 
 /// Counts blank, comment, and code lines for a single source text.
 pub fn analyze_source(text: &str, spec: LangSpec) -> FileStats {
-    let mut stats = FileStats { files: 1, ..Default::default() };
+    let mut stats = FileStats {
+        files: 1,
+        ..Default::default()
+    };
     let mut in_block = false;
 
     for raw in text.lines() {
@@ -107,7 +175,10 @@ pub fn scan_path(root: &Path, report: &mut BTreeMap<String, FileStats>) -> io::R
             && let Ok(text) = fs::read_to_string(root)
         {
             let stats = analyze_source(&text, spec);
-            report.entry(spec.name.to_string()).or_default().add_assign(stats);
+            report
+                .entry(spec.name.to_string())
+                .or_default()
+                .add_assign(stats);
         }
         return Ok(());
     }
@@ -166,6 +237,14 @@ mod tests {
         let src = "// header\n\n/* multi\n   line */\nfn main() {}\n";
         let spec = detect_language(Path::new("main.rs")).unwrap();
         let stats = analyze_source(src, spec);
-        assert_eq!(stats, FileStats { files: 1, blank: 1, comment: 3, code: 1 });
+        assert_eq!(
+            stats,
+            FileStats {
+                files: 1,
+                blank: 1,
+                comment: 3,
+                code: 1
+            }
+        );
     }
 }
