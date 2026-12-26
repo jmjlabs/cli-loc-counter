@@ -28,7 +28,7 @@ fn escape_json(s: &str) -> String {
 pub fn analyze_snippet(filename: &str, source: &str) -> String {
     let Some(spec) = detect_language(Path::new(filename)) else {
         return format!(
-            "{\"ok\":false,\"error\":\"unsupported extension for {}\"}",
+            "{{\"ok\":false,\"error\":\"unsupported extension for {}\"}}",
             escape_json(filename)
         );
     };
@@ -37,7 +37,7 @@ pub fn analyze_snippet(filename: &str, source: &str) -> String {
     report.insert(spec.name.to_string(), stats);
     let table = format_report(&report);
     format!(
-        "{\"ok\":true,\"lang\":\"{}\",\"blank\":{},\"comment\":{},\"code\":{},\"table\":\"{}\"}",
+        "{{\"ok\":true,\"lang\":\"{}\",\"blank\":{},\"comment\":{},\"code\":{},\"table\":\"{}\"}}",
         escape_json(spec.name),
         stats.blank,
         stats.comment,
